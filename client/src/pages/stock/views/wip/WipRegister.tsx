@@ -138,34 +138,38 @@ const WipRegister = ({
       {exportContainer ? createPortal(
         <ExportExcelButton name="WIP Lot Details" disabled={view.length === 0}
           columns={[
-            { header: 'Days', numFmt: '0" d"' }, { header: 'Lot date' }, { header: 'MO No.' },
+            { header: 'Days', numFmt: '0" d"' }, { header: 'Lot date' },
+            { header: 'CRD' }, { header: 'Finish Goods', width: 50 }, { header: 'MO No.' },
             { header: 'Item', width: 50 }, { header: 'Buyer' }, { header: 'Qty' },
             { header: 'Value', numFmt: '$#,##0' }, { header: 'Cause of red', width: 32 }, { header: 'Blue' },
           ]}
           format={(sheet, rows) => {
             rows.forEach((row, index) => {
               const light = LIGHT_META[lightOf(Number(row[0]))];
-              const blue = row[8] === 'Blue';
+              const blue = row[10] === 'Blue';
               if (blue) sheet.getRow(index + 2).eachCell({ includeEmpty: true }, (cell) => {
                 cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFEAF1FF' } };
               });
               colorCell(sheet, index + 2, 1, light.color);
               sheet.getCell(index + 2, 1).fill = { type: 'pattern', pattern: 'none' };
-              if (blue) colorCell(sheet, index + 2, 9, '#2a6fdb', '#eaf1ff');
+              if (blue) colorCell(sheet, index + 2, 11, '#2a6fdb', '#eaf1ff');
               sheet.getRow(index + 2).height = 38;
-              const item = sheet.getCell(index + 2, 4);
-              const text = String(row[3] ?? '');
-              const split = text.indexOf('\n');
-              item.value = { richText: [
-                { text: split < 0 ? text : text.slice(0, split), font: { name: 'Arial', size: 10, bold: true } },
-                ...(split < 0 ? [] : [{ text: text.slice(split), font: { name: 'Arial', size: 10, bold: false, color: { argb: 'FF5D6B7D' } } }]),
-              ] };
+              [4, 6].forEach((column) => {
+                const item = sheet.getCell(index + 2, column);
+                const text = String(row[column - 1] ?? '');
+                const split = text.indexOf('\n');
+                item.value = { richText: [
+                  { text: split < 0 ? text : text.slice(0, split), font: { name: 'Arial', size: 10, bold: true } },
+                  ...(split < 0 ? [] : [{ text: text.slice(split), font: { name: 'Arial', size: 10, bold: false, color: { argb: 'FF5D6B7D' } } }]),
+                ] };
+              });
             });
           }}
           getRows={() => view.map((lot) => {
             const tag = tagFor(tags, lot.id);
             const cause = WIP_CAUSES.find((item) => item.key === tag.cause);
-            return [lot.days, lot.lotDate || '—', lot.moNo || '—',
+            return [lot.days, lot.lotDate || '—',
+              lot.crd || '—', `${lot.finishGoodsCode}\n${lot.finishGoodsName}`, lot.moNo || '—',
               `${lot.goodsNo}\n${lot.itemName}`, lot.customerName,
               `${num(lot.qty)} ${lot.unit}`.trim(), lot.usd,
               cause ? `${cause.zh} · ${cause.name}` : '—', isBlueLot(tag) ? 'Blue' : '—'];
@@ -252,6 +256,8 @@ const WipRegister = ({
             <tr>
               <th>Days</th>
               <th>Lot date</th>
+              <th>CRD</th>
+              <th>Finish Goods</th>
               <th>MO No.</th>
               <th>Item</th>
               <th>Buyer</th>
@@ -277,14 +283,25 @@ const WipRegister = ({
                     </span>
                   </td>
                   <td className="num muted">{lot.lotDate || '—'}</td>
+                  <td className="num muted">{lot.crd || '—'}</td>
+                  <td className="item">
+                    <span className="code" style={{ fontWeight: 500, fontSize: '11px' }}>
+                      {lot.finishGoodsCode}
+                    </span>
+                    <span className="nm">{lot.finishGoodsName}</span>
+                  </td>
                   <td className="num">{lot.moNo || '—'}</td>
                   <td className="item">
-                    <span className="code">{lot.goodsNo}</span>
+                    <span className="code" >
+                      {lot.goodsNo}
+                    </span>
                     <span className="nm">{lot.itemName}</span>
                   </td>
                   <td>{lot.customerName}</td>
                   <td className="r num">
-                    {num(lot.qty)} <span className="muted">{lot.unit}</span>
+                    {num(lot.qty)} <span className="muted" style={{ fontSize: '9px' }}>
+                      {lot.unit}
+                    </span>
                   </td>
                   <td className="r num">{usd(lot.usd)}</td>
                   <td>

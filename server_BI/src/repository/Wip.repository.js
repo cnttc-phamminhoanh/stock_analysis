@@ -103,31 +103,39 @@ class WipRepository {
         try {
             const pool = await getPool();
             const result = await pool.request().query(`
-                SELECT
-                    DATEDIFF(DAY, s.made_lot_date, GETDATE()) AS days,
-                    s.made_lot_date AS lot_date,
-                    s.goods_no,
-                    s.goods_name,
-                    s.mo_no,
-                    s.made_lot,
-                    COALESCE(
-                        NULLIF(LTRIM(RTRIM(s.cust_name)), N''),
-                        N'-'
-                    ) AS buyer,
-                    s.end_qty AS qty,
-                    s.unit_no AS unit,
-                    s.end_usd AS usd,
-                    r.reason_dl,
-                    r.is_mark
-                FROM dbo.bi_stock AS s
-                LEFT JOIN dbo.bi_stock_reason AS r
-                    ON r.goods_no = s.goods_no
-                AND r.mo_no = s.mo_no
-                WHERE s.st_name = N'WIP'
-                AND DATEDIFF(DAY, s.made_lot_date, GETDATE()) >= 29
-                -- Theo Oldest first:
+                ;WITH mo_item AS (
+                    SELECT m.sheet_no AS mo_no, o.goods_no AS item_code, MAX(g.goods_name) AS item_name, MIN(o.del_date) AS crd
+                    FROM [RDS].erp_t8_GI.dbo.sfc_mo2 m
+                    INNER JOIN [RDS].erp_t8_GI.dbo.sal_order2 o ON o.sheet_no = m.ord_no AND o.sheet_id = m.ord_id
+                    LEFT JOIN [RDS].erp_t8_GI.dbo.bas_goods g ON g.goods_no = o.goods_no
+                    WHERE o.goods_no LIKE 'F%'
+                    GROUP BY m.sheet_no, o.goods_no
+                ),
+                mo_info AS (
+                    SELECT DISTINCT m.mo_no,
+                        STUFF((
+                            SELECT ', ' + a.item_code FROM mo_item a WHERE a.mo_no = m.mo_no
+                            ORDER BY a.item_code FOR XML PATH(''), TYPE
+                        ).value('.', 'NVARCHAR(MAX)'), 1, 2, '') AS item_code,
+                        STUFF((
+                            SELECT N', ' + ISNULL(a.item_name, N'-') FROM mo_item a WHERE a.mo_no = m.mo_no
+                            ORDER BY a.item_code FOR XML PATH(''), TYPE
+                        ).value('.', 'NVARCHAR(MAX)'), 1, 2, '') AS item_name,
+                        STUFF((
+                            SELECT ', ' + ISNULL(CONVERT(VARCHAR(10), a.crd, 23), '-') FROM mo_item a WHERE a.mo_no = m.mo_no
+                            ORDER BY a.item_code FOR XML PATH(''), TYPE
+                        ).value('.', 'NVARCHAR(MAX)'), 1, 2, '') AS crd
+                    FROM mo_item m
+                )
+                SELECT DATEDIFF(DAY, s.made_lot_date, GETDATE()) AS days, s.made_lot_date AS lot_date,
+                    m.item_code, m.item_name, m.crd, s.cust_style, s.goods_no, s.goods_name, s.mo_no, s.made_lot,
+                    COALESCE(NULLIF(LTRIM(RTRIM(s.cust_name)), N''), N'-') AS buyer, s.end_qty AS qty, s.unit_no AS unit, s.end_usd AS usd, r.reason_dl, r.is_mark
+                FROM dbo.bi_stock s
+                LEFT JOIN mo_info m ON m.mo_no = s.mo_no
+                LEFT JOIN dbo.bi_stock_reason r ON r.goods_no = s.goods_no AND r.mo_no = s.mo_no
+                WHERE s.st_name = N'WIP' AND DATEDIFF(DAY, s.made_lot_date, GETDATE()) >= 29
                 ORDER BY days DESC, usd DESC;
-                `)
+            `)
             return result.recordset;
         } catch (error) {
             throw error
