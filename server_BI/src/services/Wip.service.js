@@ -118,8 +118,7 @@ class WipServices {
 
                     goodsNo: item.goods_no ?? '',
                     itemName: item.goods_name ?? '',
-                    finishGoodsCode: item.item_code ?? '',
-                    finishGoodsName: item.item_name ?? '',
+                    style: item.style ?? '',
                     crd: item.crd ?? null,
 
                     customerIdx: customers.indexOf(customerName),

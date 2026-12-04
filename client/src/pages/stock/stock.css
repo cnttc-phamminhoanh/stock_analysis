@@ -1280,9 +1280,11 @@ table.reg tbody tr:hover { background: #f9fafc; }
 table.reg tr.is-blue { background: #f5f9ff; }
 table.reg tr.is-blue:hover { background: #eef4ff; }
 table.reg td.muted, .muted { color: var(--ink-3); }
-table.reg .item { display: flex; flex-direction: column; gap: 1px; min-width: 220px; }
+table.reg td.style-cell { color: var(--ink-2); font-weight: 500; white-space: nowrap; }
+table.reg .item { min-width: 220px; }
+table.reg .item .code, table.reg .item .nm { display: block; }
 table.reg .item .code { font-size: 11px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
-table.reg .item .nm { font-size: 10.5px; color: var(--ink-3); max-width: 270px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+table.reg .item .nm { font-size: 10.5px; color: var(--ink-3); max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .day-pill {
   display: inline-flex;
