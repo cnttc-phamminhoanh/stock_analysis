@@ -139,7 +139,7 @@ const WipRegister = ({
         <ExportExcelButton name="WIP Lot Details" disabled={view.length === 0}
           columns={[
             { header: 'Days', numFmt: '0" d"' }, { header: 'Lot date' },
-            { header: 'CRD' }, { header: 'Finish Goods', width: 50 }, { header: 'MO No.' },
+            { header: 'CRD' }, { header: 'Style', width: 50 }, { header: 'MO No.' },
             { header: 'Item', width: 50 }, { header: 'Buyer' }, { header: 'Qty' },
             { header: 'Value', numFmt: '$#,##0' }, { header: 'Cause of red', width: 32 }, { header: 'Blue' },
           ]}
@@ -169,7 +169,7 @@ const WipRegister = ({
             const tag = tagFor(tags, lot.id);
             const cause = WIP_CAUSES.find((item) => item.key === tag.cause);
             return [lot.days, lot.lotDate || '—',
-              lot.crd || '—', `${lot.finishGoodsCode}\n${lot.finishGoodsName}`, lot.moNo || '—',
+              lot.crd || '—', lot.style, lot.moNo || '—',
               `${lot.goodsNo}\n${lot.itemName}`, lot.customerName,
               `${num(lot.qty)} ${lot.unit}`.trim(), lot.usd,
               cause ? `${cause.zh} · ${cause.name}` : '—', isBlueLot(tag) ? 'Blue' : '—'];
@@ -257,7 +257,7 @@ const WipRegister = ({
               <th>Days</th>
               <th>Lot date</th>
               <th>CRD</th>
-              <th>Finish Goods</th>
+              <th>Style</th>
               <th>MO No.</th>
               <th>Item</th>
               <th>Buyer</th>
@@ -284,12 +284,7 @@ const WipRegister = ({
                   </td>
                   <td className="num muted">{lot.lotDate || '—'}</td>
                   <td className="num muted">{lot.crd || '—'}</td>
-                  <td className="item">
-                    <span className="code" style={{ fontWeight: 500, fontSize: '11px' }}>
-                      {lot.finishGoodsCode}
-                    </span>
-                    <span className="nm">{lot.finishGoodsName}</span>
-                  </td>
+                  <td className="num style-cell">{lot.style || '—'}</td>
                   <td className="num">{lot.moNo || '—'}</td>
                   <td className="item">
                     <span className="code" >
