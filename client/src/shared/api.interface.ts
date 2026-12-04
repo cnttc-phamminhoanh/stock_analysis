@@ -209,6 +209,9 @@ export interface WipLotItem {
   id: string;
   goodsNo: string;
   itemName: string;
+  finishGoodsCode: string;
+  finishGoodsName: string;
+  crd: string | null;
   customerIdx: number;
   customerName: string;
   qty: number;
