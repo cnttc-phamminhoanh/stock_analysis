@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
+import { ExternalLink } from 'lucide-react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 
 import { agedFromThreshold } from './lib/model';
@@ -109,6 +110,18 @@ const StockLayout = () => {
             </nav>
           </div>
           <div className="head-tools">
+            {/^\/wip\/?$/i.test(pathname) && (
+              <a
+                className="factory-operations-link"
+                href="http://172.18.1.12:8086/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span lang="zh-CN">工厂运营详情</span>
+                <span lang="en">Factory Operations Details</span>
+                <ExternalLink size={14} aria-hidden="true" />
+              </a>
+            )}
             {/* <button
               type="button"
               className="viewopts-trigger"
