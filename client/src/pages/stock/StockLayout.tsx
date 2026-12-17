@@ -1,11 +1,12 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import type { ReactNode } from 'react';
-import { Link, Outlet, useLocation } from 'react-router-dom';
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import type { ReactNode } from "react";
+import { ExternalLink } from "lucide-react";
+import { Link, Outlet, useLocation } from "react-router-dom";
 
-import { agedFromThreshold } from './lib/model';
-import './stock.css';
+import { agedFromThreshold } from "./lib/model";
+import "./stock.css";
 
-export type Density = 'comfortable' | 'compact';
+export type Density = "comfortable" | "compact";
 
 interface ViewOptionsState {
   threshold: number;
@@ -20,8 +21,8 @@ interface StoredOptions {
   density: Density;
 }
 
-const STORAGE_KEY = 'stock.view-options';
-const DEFAULTS: StoredOptions = { threshold: 90, density: 'comfortable' };
+const STORAGE_KEY = "stock.view-options";
+const DEFAULTS: StoredOptions = { threshold: 90, density: "comfortable" };
 
 interface ViewTab {
   to: string;
@@ -30,16 +31,16 @@ interface ViewTab {
 }
 
 const VIEW_TABS: ViewTab[] = [
-  { to: '/', zh: '库存总览', en: 'Stock' },
-  { to: '/wip', zh: 'WIP 信号灯', en: 'WIP lights' },
-  { to: '/reserve', zh: '保留仓库龄', en: 'Reserve age' },
+  { to: "/", zh: "库存总览", en: "Stock" },
+  { to: "/wip", zh: "WIP 信号灯", en: "WIP lights" },
+  { to: "/reserve", zh: "保留仓库龄", en: "Reserve age" },
 ];
 
 const ViewOptionsContext = createContext<ViewOptionsState | null>(null);
 
 export const useViewOptions = (): ViewOptionsState => {
   const value = useContext(ViewOptionsContext);
-  if (!value) throw new Error('useViewOptions must be used inside StockLayout');
+  if (!value) throw new Error("useViewOptions must be used inside StockLayout");
   return value;
 };
 
@@ -49,8 +50,11 @@ const readStored = (): StoredOptions => {
     if (!raw) return DEFAULTS;
     const parsed = JSON.parse(raw) as Partial<StoredOptions>;
     return {
-      threshold: typeof parsed.threshold === 'number' ? parsed.threshold : DEFAULTS.threshold,
-      density: parsed.density === 'compact' ? 'compact' : 'comfortable',
+      threshold:
+        typeof parsed.threshold === "number"
+          ? parsed.threshold
+          : DEFAULTS.threshold,
+      density: parsed.density === "compact" ? "compact" : "comfortable",
     };
   } catch {
     return DEFAULTS;
@@ -67,7 +71,7 @@ const StockLayout = () => {
   }, []);
 
   useEffect(() => {
-    document.documentElement.setAttribute('data-density', options.density);
+    document.documentElement.setAttribute("data-density", options.density);
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(options));
     } catch {
@@ -80,8 +84,10 @@ const StockLayout = () => {
       threshold: options.threshold,
       density: options.density,
       agedFrom: agedFromThreshold(options.threshold),
-      setThreshold: (value: number) => setOptions((prev) => ({ ...prev, threshold: value })),
-      setDensity: (value: Density) => setOptions((prev) => ({ ...prev, density: value })),
+      setThreshold: (value: number) =>
+        setOptions((prev) => ({ ...prev, threshold: value })),
+      setDensity: (value: Density) =>
+        setOptions((prev) => ({ ...prev, density: value })),
     }),
     [options],
   );
@@ -99,8 +105,8 @@ const StockLayout = () => {
                   <Link
                     key={tab.to}
                     to={tab.to}
-                    className={active ? 'on' : undefined}
-                    aria-current={active ? 'page' : undefined}
+                    className={active ? "on" : undefined}
+                    aria-current={active ? "page" : undefined}
                   >
                     {tab.zh} <em>{tab.en}</em>
                   </Link>
@@ -109,6 +115,18 @@ const StockLayout = () => {
             </nav>
           </div>
           <div className="head-tools">
+            {/^\/wip\/?$/i.test(pathname) && (
+              <a
+                className="factory-operations-link"
+                href="http://172.18.1.12:8086/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span lang="zh-CN">工厂运营详情</span>
+                <span lang="en">Factory Operations Details</span>
+                <ExternalLink size={14} aria-hidden="true" />
+              </a>
+            )}
             {/* <button
               type="button"
               className="viewopts-trigger"
@@ -120,32 +138,51 @@ const StockLayout = () => {
             {panelOpen ? (
               <div className="viewopts" role="dialog" aria-label="View options">
                 <p className="viewopts-title">Aging policy</p>
-                <div className="seg seg-sm" role="group" aria-label="Aged after">
-                  {['60', '90', '180'].map((value: string) => (
+                <div
+                  className="seg seg-sm"
+                  role="group"
+                  aria-label="Aged after"
+                >
+                  {["60", "90", "180"].map((value: string) => (
                     <button
                       key={value}
                       type="button"
-                      className={String(options.threshold) === value ? 'on' : undefined}
+                      className={
+                        String(options.threshold) === value ? "on" : undefined
+                      }
                       aria-pressed={String(options.threshold) === value}
-                      onClick={() => setOptions((prev) => ({ ...prev, threshold: Number(value) }))}
+                      onClick={() =>
+                        setOptions((prev) => ({
+                          ...prev,
+                          threshold: Number(value),
+                        }))
+                      }
                     >
                       {value} d
                     </button>
                   ))}
                 </div>
                 <p className="viewopts-title">Row density</p>
-                <div className="seg seg-sm" role="group" aria-label="Row density">
-                  {(['compact', 'comfortable'] as Density[]).map((value: Density) => (
-                    <button
-                      key={value}
-                      type="button"
-                      className={options.density === value ? 'on' : undefined}
-                      aria-pressed={options.density === value}
-                      onClick={() => setOptions((prev) => ({ ...prev, density: value }))}
-                    >
-                      {value}
-                    </button>
-                  ))}
+                <div
+                  className="seg seg-sm"
+                  role="group"
+                  aria-label="Row density"
+                >
+                  {(["compact", "comfortable"] as Density[]).map(
+                    (value: Density) => (
+                      <button
+                        key={value}
+                        type="button"
+                        className={options.density === value ? "on" : undefined}
+                        aria-pressed={options.density === value}
+                        onClick={() =>
+                          setOptions((prev) => ({ ...prev, density: value }))
+                        }
+                      >
+                        {value}
+                      </button>
+                    ),
+                  )}
                 </div>
               </div>
             ) : null}
