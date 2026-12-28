@@ -1,6 +1,10 @@
 
 const StockRepository = require('../repository/Stock.repository')
 class StockService {
+    lastModified() {
+        return StockRepository.lastModified()
+    }
+
     async AnnualSummary(warehouse, year, nameZh, name, period, month, ledger) {
         try {
             const items = await StockRepository.AnnualSummary(warehouse, year, nameZh, name, period, month, ledger);

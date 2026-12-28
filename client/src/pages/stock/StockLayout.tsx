@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import { ExternalLink } from "lucide-react";
+import { Clock, ExternalLink } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { stockApi } from "../../api/stock";
 import { Link, Outlet, useLocation } from "react-router-dom";
 
 import { agedFromThreshold } from "./lib/model";
@@ -63,6 +65,10 @@ const readStored = (): StoredOptions => {
 
 const StockLayout = () => {
   const { pathname } = useLocation();
+  const { data: update, isPending } = useQuery({
+    queryKey: ["stock", "last-modified"],
+    queryFn: stockApi.lastModified,
+  });
   const [options, setOptions] = useState<StoredOptions>(DEFAULTS);
   const [panelOpen, setPanelOpen] = useState(false);
 
@@ -127,6 +133,13 @@ const StockLayout = () => {
                 <ExternalLink size={14} aria-hidden="true" />
               </a>
             )}
+            <div className="stock-updated">
+              <Clock size={16} aria-hidden="true" />
+              <div>
+                <div>Last updated</div>
+                <strong className="num">{update?.modifiedAt ?? (isPending ? "…" : "—")}</strong>
+              </div>
+            </div>
             {/* <button
               type="button"
               className="viewopts-trigger"

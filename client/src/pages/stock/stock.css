@@ -91,6 +91,7 @@ button, input, select { font-family: inherit; }
 
 .pagehead {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
   gap: 24px;
@@ -1568,7 +1569,23 @@ table.reg .item .nm { font-size: 10.5px; color: var(--ink-3); max-width: 270px; 
 
 /* ---------- header view options (ported TweaksPanel, compact) ---------- */
 
-.head-tools { position: relative; display: flex; align-items: center; gap: 8px; padding-bottom: 4px; }
+.head-tools { position: relative; display: flex; flex-wrap: wrap; justify-content: flex-end; margin-left: auto; align-items: center; gap: 8px; padding-bottom: 4px; }
+
+.stock-updated {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 4px 12px;
+  border: 1px solid var(--blue-100);
+  border-radius: 9px;
+  background: var(--blue-50);
+  color: var(--blue-d);
+  font-size: 11px;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.stock-updated strong { color: var(--ink-2); font-size: 13px; }
 
 .factory-operations-link {
   display: inline-flex;

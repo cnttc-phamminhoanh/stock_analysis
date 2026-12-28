@@ -3,6 +3,14 @@ const StockService = require('../services/Stock.service')
 const ApiSuccess = require('../utils/ApiSuccess')
 const ApiError = require('../utils/ApiError')
 
+exports.lastModified = async (req, res, next) => {
+    try {
+        return res.json(await StockService.lastModified())
+    } catch (error) {
+        return next(error)
+    }
+}
+
 exports.GetOverview = async (req, res, next) => {
     try {
         const warehouse = req.query.warehouse;
