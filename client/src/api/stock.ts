@@ -211,6 +211,9 @@ const toDetailResponse = (
 };
 
 export const stockApi = {
+  lastModified: () =>
+    requestGet<{ modifiedAt: string | null }>("/api/stock/last-modified"),
+
   overview: async (query: OverviewQuery = {}): Promise<StockOverviewData> => {
     const response = await requestGet<
       StockOverviewData | StockOverviewApiResponse

@@ -25,6 +25,14 @@ const LEDGER_FILTER = `
     AND (@lBuyer IS NULL OR ISNULL(b.cust_name, '-') = @lBuyer)`
 
 class StockRepository {
+    async lastModified() {
+        const pool = await getPool()
+        const result = await pool.request().query(
+            'SELECT CONVERT(char(19), MAX(modified_at), 120) AS modifiedAt FROM bi_stock'
+        )
+        return result.recordset[0]
+    }
+
     async AnnualSummary(warehouse, year, nameZh, name, period, month, ledger) {
         try {
             const pool = await getPool();

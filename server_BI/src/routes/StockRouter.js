@@ -4,6 +4,7 @@ const StockController = require('../controller/Stock.controller')
 const WipController = require('../controller/Wip.controller')
 const ReserveController = require("../controller/Reserve.controller")
 /* GET home page. */
+router.get('/last-modified', StockController.lastModified);
 router.get('/overview', StockController.GetOverview);
 router.get('/detail', StockController.GetDetail);
 router.get('/wip', WipController.GetWip);
