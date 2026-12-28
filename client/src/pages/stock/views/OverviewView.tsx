@@ -265,9 +265,6 @@ const OverviewView = () => {
       (k) => ledgerSelection[k] === next[k],
     );
     setLedgerSelection(same ? {} : next);
-    if (!same) {
-      setSel((s) => ({ ...s, wh: undefined }));
-    }
   };
 
   const handleLedgerCategory = (whIdx: number, catIdx: number): void =>
